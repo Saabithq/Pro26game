@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linked List Builder – Code to Visual</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1d;
+            --primary-color: #2c3e50;
+            --secondary-color: #4CAF50;
+            --accent-color: #e91e63;
+            --font-color: #f2f2f2;
+            --border-color: #444;
+            --node-bg: #3498db;
+            --node-ghost-bg: rgba(52, 152, 219, 0.3);
+            --ptr-bg: #f1c40f;
+            --null-bg: #c0392b;
+            --highlight-bg: #e67e22;
+            --code-bg: #222;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --animation-speed: 400ms;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--font-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            padding: 1rem;
+            text-align: center;
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .column {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .left-column {
+            flex-basis: 35%;
+            border-right: 2px solid var(--border-color);
+            min-width: 320px;
+        }
+
+        .right-column {
+            flex-basis: 65%;
+            position: relative;
+        }
+
+        .panel {
+            background-color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            padding: 1rem;
+        }
+
+        .panel h3 {
+            margin-top: 0;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+            color: var(--secondary-color);
+        }
+
+        #code-input {
+            width: 100%;
+            height: 150px;
+            background-color: var(--code-bg);
+            color: var(--font-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            resize: vertical;
+        }
+
+        .controls, .command-palette, #challenge-controls, #presentation-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+            flex-grow: 1;
+        }
+
+        button:hover, button:focus {
+            background-color: #45a049;
+            outline: 2px solid var(--ptr-bg);
+        }
+
+        button:active {
+            transform: translateY(2px);
+        }
+
+        button.reset-btn { background-color: var(--accent-color); }
+        button.reset-btn:hover { background-color: #d81b60; }
+
+        #visualizer {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+            min-height: 200px;
+            overflow-x: auto;
+        }
+
+        #heap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            padding-left: 20px;
+        }
+
+        .node {
+            width: 100px;
+            height: 50px;
+            background-color: var(--node-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            font-weight: bold;
+            position: relative;
+            transition: all var(--animation-speed) ease;
+            opacity: 1;
+        }
+
+        .node.ghost {
+            opacity: 0.3;
+            transform: scale(0.8);
+        }
+
+        .node-data, .node-next {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .node-data {
+            width: 60%;
+            border-right: 2px solid var(--border-color);
+        }
+
+        .node-next {
+            width: 40%;
+        }
+
+        .node-next-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 50%;
+        }
+
+        #null-sink {
+            width: 50px;
+            height: 50px;
+            background-color: var(--null-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            margin-left: 60px;
+        }
+
+        .pointer-badge {
+            position: absolute;
+            background-color: var(--ptr-bg);
+            color: var(--primary-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transition: all var(--animation-speed) ease;
+            z-index: 10;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        #arrow-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        #arrow-svg path {
+            stroke: var(--font-color);
+            stroke-width: 2;
+            fill: none;
+            transition: d var(--animation-speed) ease, opacity var(--animation-speed) ease;
+            marker-end: url(#arrow-head);
+        }
+
+        #variables-panel ul {
+            list-style: none;
+        }
+
+        #variables-panel li {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--highlight-bg);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s, transform 0.3s;
+        }
+
+        #toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-20px);
+        }
+        #toast.error {
+            background-color: var(--null-bg);
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+            .left-column {
+                border-right: none;
+                border-bottom: 2px solid var(--border-color);
+                flex-basis: auto;
+            }
+            .right-column {
+                flex-basis: auto;
+                flex-grow: 1;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Linked List Builder – Code to Visual</h1>
+    </header>
+
+    <main>
+        <div class="column left-column">
+            <!-- Code Input Panel -->
+            <div class="panel">
+                <h3>Code Input</h3>
+                <textarea id="code-input" aria-label="C-like code input" placeholder="insert_begin(10); or newnode = malloc();"></textarea>
+                <div class="controls">
+                    <button id="run-btn" aria-label="Run all lines">Run All</button>
+                    <button id="step-btn" aria-label="Run next line">Step</button>
+                    <button id="reset-btn" class="reset-btn" aria-label="Reset visualization">Reset</button>
+                </div>
+            </div>
+
+            <!-- Command Palette -->
+            <div class="panel">
+                <h3>Command Palette</h3>
+                <div class="command-palette">
+                    <button data-command="insert_begin">insert_begin(VAL)</button>
+                    <button data-command="insert_end">insert_end(VAL)</button>
+                    <button data-command="insert_pos">insert_pos(VAL, POS)</button>
+                    <button data-command="delete_begin">delete_begin()</button>
+                    <button data-command="delete_end">delete_end()</button>
+                    <button data-command="delete_pos">delete_pos(POS)</button>
+                    <button data-command="traverse">traverse()</button>
+                </div>
+            </div>
+
+            <!-- Challenge Mode Panel -->
+            <div class="panel">
+                <h3>Challenge Mode</h3>
+                <div id="challenge-description">Click "New Challenge" to start.</div>
+                <p>Score: <span id="score">0</span></p>
+                <div id="challenge-controls">
+                     <button id="new-challenge-btn">New Challenge</button>
+                     <button id="check-challenge-btn" style="display: none;">Check Answer</button>
+                </div>
+            </div>
+             <!-- Presentation Mode Panel -->
+            <div class="panel">
+                <h3>Presentation Mode</h3>
+                <div id="presentation-controls">
+                     <button id="presentation-btn">Run Demo</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="column right-column">
+            <!-- Heap & Pointers Visualizer -->
+            <div id="visualizer">
+                <div id="heap">
+                    <!-- Nodes will be dynamically inserted here -->
+                </div>
+                <div id="null-sink">NULL</div>
+                <svg id="arrow-svg">
+                    <defs>
+                        <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5"
+                            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+                        </marker>
+                    </defs>
+                </svg>
+                 <!-- Pointer badges will be dynamically inserted here -->
+            </div>
+
+            <!-- Stack/Variables Panel -->
+            <div class="panel" id="variables-panel">
+                <h3>Pointers & Variables</h3>
+                <ul>
+                    <li id="var-head">head: null</li>
+                    <li id="var-temp">temp: null</li>
+                    <li id="var-previous">previous: null</li>
+                    <li id="var-newnode">newnode: null</li>
+                    <li id="var-count">count: 0</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        // --- IIFE to encapsulate all logic ---
+        (function() {
+            // --- DOM ELEMENTS ---
+            const getEl = (id) => document.getElementById(id);
+            const dom = {
+                heap: getEl('heap'),
+                nullSink: getEl('null-sink'),
+                arrowSvg: getEl('arrow-svg'),
+                visualizer: getEl('visualizer'),
+                varHead: getEl('var-head'),
+                varTemp: getEl('var-temp'),
+                varPrevious: getEl('var-previous'),
+                varNewnode: getEl('var-newnode'),
+                varCount: getEl('var-count'),
+                codeInput: getEl('code-input'),
+                runBtn: getEl('run-btn'),
+                stepBtn: getEl('step-btn'),
+                resetBtn: getEl('reset-btn'),
+                commandPalette: document.querySelector('.command-palette'),
+                toast: getEl('toast'),
+                challengeDescription: getEl('challenge-description'),
+                score: getEl('score'),
+                newChallengeBtn: getEl('new-challenge-btn'),
+                presentationBtn: getEl('presentation-btn'),
+            };
+
+            // --- MODEL (The Single Source of Truth) ---
+            let model = {};
+
+            function initModel() {
+                model = {
+                    nodes: new Map(), // id -> { id, data, nextId, el, dataEl, nextEl }
+                    headId: null,
+                    count: 0,
+                    nextId: 1,
+                    pointers: {
+                        head: null,
+                        temp: null,
+                        previous: null,
+                        newnode: null,
+                    },
+                    pointerBadges: {},
+                };
+            }
+
+            // --- ANIMATION ENGINE ---
+            let animationQueue = [];
+            let isAnimating = false;
+            const ANIMATION_SPEED = 400;
+
+            async function runSingleAnimationStep() {
+                if (isAnimating || animationQueue.length === 0) {
+                    // If queue is empty, try to parse the next line of code
+                    const lines = dom.codeInput.value.split('\n');
+                    const nextLine = lines.shift()?.trim();
+                    dom.codeInput.value = lines.join('\n');
+                    if (nextLine) {
+                        interpretLine(nextLine);
+                    } else {
+                        return; // No more code to run
+                    }
+                }
+
+                isAnimating = true;
+                const step = animationQueue.shift();
+                if (step) {
+                    await step.func(...step.args);
+                    render();
+                }
+                isAnimating = false;
+            }
+
+            async function runFullAnimationQueue() {
+                if (isAnimating || animationQueue.length === 0) return;
+                isAnimating = true;
+
+                while(animationQueue.length > 0) {
+                    const step = animationQueue.shift();
+                    await step.func(...step.args);
+                    render(); // Re-render after every micro-step to update view
+                }
+
+                isAnimating = false;
+                // Final render to ensure consistency
+                render();
+            }
+
+            function queueAnimation(func, ...args) {
+                animationQueue.push({ func, args });
+            }
+
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            // Animation step functions
+            async function anim_createNode(id, data) {
+                const nodeEl = document.createElement('div');
+                nodeEl.className = 'node ghost';
+                nodeEl.dataset.id = id;
+                nodeEl.innerHTML = `<div class="node-data">${data === null ? '' : data}</div><div class="node-next"><div class="node-next-dot"></div></div>`;
+                dom.heap.appendChild(nodeEl);
+
+                const node = {
+                    id,
+                    data: data,
+                    nextId: null,
+                    el: nodeEl,
+                    dataEl: nodeEl.querySelector('.node-data'),
+                    nextEl: nodeEl.querySelector('.node-next'),
+                };
+                model.nodes.set(id, node);
+
+                await sleep(50); // allow element to be in DOM
+                nodeEl.classList.remove('ghost');
+                await sleep(ANIMATION_SPEED);
+            }
+
+            async function anim_updateNodeData(id, value) {
+                const node = model.nodes.get(id);
+                if (node) {
+                    node.data = value;
+                    node.dataEl.textContent = value;
+                    highlightElement(node.el);
+                    await sleep(ANIMATION_SPEED);
+                }
+            }
+
+            async function anim_setPointer(ptrName, nodeId) {
+                model.pointers[ptrName] = nodeId;
+                if(ptrName === 'head') model.headId = nodeId;
+                highlightPanelVar(ptrName, nodeId);
+                await sleep(ANIMATION_SPEED / 2);
+            }
+
+            async function anim_linkNodes(fromId, toId) {
+                const fromNode = model.nodes.get(fromId);
+                if (fromNode) {
+                    fromNode.nextId = toId;
+                    highlightElement(fromNode.nextEl);
+                    await sleep(ANIMATION_SPEED);
+                }
+            }
+
+            async function anim_freeNode(nodeId) {
+                const node = model.nodes.get(nodeId);
+                if(node) {
+                    node.el.classList.add('ghost');
+                    await sleep(ANIMATION_SPEED);
+
+                    // Clean up arrows pointing to this node
+                    model.nodes.forEach(n => {
+                        if (n.nextId === nodeId) n.nextId = null;
+                    });
+
+                    dom.heap.removeChild(node.el);
+                    model.nodes.delete(nodeId);
+                }
+            }
+
+            async function anim_updateCount(newCount) {
+                model.count = newCount;
+                highlightPanelVar('count', newCount);
+                await sleep(ANIMATION_SPEED / 2);
+            }
+
+            async function anim_highlightNode(nodeId) {
+                if (nodeId === null) return;
+                const node = model.nodes.get(nodeId);
+                if (node) {
+                    highlightElement(node.el);
+                    await sleep(ANIMATION_SPEED);
+                }
+            }
+
+            // --- RENDERER ---
+            function render() {
+                // 1. Position nodes
+                const nodePositions = new Map();
+                let currentId = model.headId;
+                let x = 0;
+                const sortedNodes = [];
+                while (currentId !== null) {
+                    const node = model.nodes.get(currentId);
+                    if (!node) break;
+                    sortedNodes.push(node);
+                    currentId = node.nextId;
+                }
+
+                // Add remaining unlinked nodes
+                model.nodes.forEach(node => {
+                    if (!sortedNodes.includes(node)) {
+                        sortedNodes.push(node);
+                    }
+                });
+
+                dom.heap.innerHTML = ''; // Clear heap
+                sortedNodes.forEach(node => dom.heap.appendChild(node.el));
+
+                // 2. Position pointer badges
+                Object.values(model.pointerBadges).forEach(b => b.remove());
+                model.pointerBadges = {};
+
+                for (const ptrName in model.pointers) {
+                    const nodeId = model.pointers[ptrName];
+                    const badge = document.createElement('div');
+                    badge.className = 'pointer-badge';
+                    badge.textContent = ptrName;
+                    dom.visualizer.appendChild(badge);
+                    model.pointerBadges[ptrName] = badge;
+
+                    const targetNode = nodeId ? model.nodes.get(nodeId)?.el : null;
+                    if (targetNode) {
+                        const targetRect = targetNode.getBoundingClientRect();
+                        const visualizerRect = dom.visualizer.getBoundingClientRect();
+                        badge.style.left = `${targetRect.left - visualizerRect.left + targetRect.width / 2 - badge.offsetWidth / 2}px`;
+                        badge.style.top = `${targetRect.top - visualizerRect.top - badge.offsetHeight - 5}px`;
+                    } else {
+                        const nullRect = dom.nullSink.getBoundingClientRect();
+                        const visualizerRect = dom.visualizer.getBoundingClientRect();
+                        badge.style.left = `${nullRect.left - visualizerRect.left + nullRect.width / 2 - badge.offsetWidth / 2}px`;
+                        badge.style.top = `${nullRect.top - visualizerRect.top - badge.offsetHeight - 5}px`;
+                    }
+                }
+
+                // 3. Draw arrows
+                dom.arrowSvg.innerHTML = dom.arrowSvg.querySelector('defs').outerHTML; // Clear arrows
+                model.nodes.forEach(node => {
+                    if (node.nextId !== null) {
+                        const targetNode = model.nodes.get(node.nextId);
+                        if(targetNode) drawArrow(node.el, targetNode.el);
+                    } else {
+                        drawArrow(node.el, dom.nullSink);
+                    }
+                });
+
+                // 4. Update variables panel
+                dom.varHead.textContent = `head: ${model.pointers.head === null ? 'null' : `Node(${model.pointers.head})`}`;
+                dom.varTemp.textContent = `temp: ${model.pointers.temp === null ? 'null' : `Node(${model.pointers.temp})`}`;
+                dom.varPrevious.textContent = `previous: ${model.pointers.previous === null ? 'null' : `Node(${model.pointers.previous})`}`;
+                dom.varNewnode.textContent = `newnode: ${model.pointers.newnode === null ? 'null' : `Node(${model.pointers.newnode})`}`;
+                dom.varCount.textContent = `count: ${model.count}`;
+            }
+
+            function drawArrow(fromEl, toEl) {
+                const fromRect = fromEl.getBoundingClientRect();
+                const toRect = toEl.getBoundingClientRect();
+                const svgRect = dom.arrowSvg.getBoundingClientRect();
+
+                const fromX = fromRect.right - svgRect.left - (fromEl.classList.contains('node') ? fromRect.width * 0.2 : 0);
+                const fromY = fromRect.top - svgRect.top + fromRect.height / 2;
+                const toX = toRect.left - svgRect.left + 5; // +5 for arrowhead
+                const toY = toRect.top - svgRect.top + toRect.height / 2;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${fromX} ${fromY} C ${fromX + 40} ${fromY}, ${toX - 40} ${toY}, ${toX} ${toY}`;
+                path.setAttribute('d', d);
+                dom.arrowSvg.appendChild(path);
+            }
+
+            function highlightElement(el) {
+                if(!el) return;
+                el.style.transition = 'none';
+                el.style.backgroundColor = 'var(--highlight-bg)';
+                setTimeout(() => {
+                    el.style.transition = 'background-color 0.5s';
+                    el.style.backgroundColor = '';
+                }, 100);
+            }
+
+            function highlightPanelVar(varName, value) {
+                const el = getEl(`var-${varName}`);
+                if (el) {
+                    el.textContent = `${varName}: ${value}`;
+                    highlightElement(el);
+                }
+            }
+
+            // --- OPERATIONS ---
+            function op_insert_begin(value) {
+                const newId = model.nextId++;
+                const oldHeadId = model.headId;
+
+                // newnode = (struct node*)malloc(sizeof(struct node));
+                queueAnimation(anim_createNode, newId, null);
+                queueAnimation(anim_setPointer, 'newnode', newId);
+
+                // newnode->data = value;
+                queueAnimation(anim_updateNodeData, newId, value);
+
+                // newnode->next = head;
+                queueAnimation(anim_linkNodes, newId, oldHeadId);
+
+                // head = newnode;
+                queueAnimation(anim_setPointer, 'head', newId);
+
+                // count++;
+                queueAnimation(anim_updateCount, model.count + 1);
+
+                queueAnimation(anim_setPointer, 'newnode', null);
+            }
+
+            function op_insert_end(value) {
+                const newId = model.nextId++;
+
+                // newnode = (struct node*)malloc(sizeof(struct node));
+                queueAnimation(anim_createNode, newId, null);
+                queueAnimation(anim_setPointer, 'newnode', newId);
+                // newnode->data = value;
+                queueAnimation(anim_updateNodeData, newId, value);
+                // newnode->next = NULL;
+                queueAnimation(anim_linkNodes, newId, null);
+
+                if (model.headId === null) {
+                    // if (head == NULL) head = newnode;
+                     queueAnimation(anim_setPointer, 'head', newId);
+                } else {
+                    // temp = head;
+                    queueAnimation(anim_setPointer, 'temp', model.headId);
+                    let currentId = model.headId;
+                    let currentNode = model.nodes.get(currentId);
+                    // while (temp->next != NULL) temp = temp->next;
+                    while(currentNode && currentNode.nextId !== null) {
+                        currentId = currentNode.nextId;
+                        currentNode = model.nodes.get(currentId);
+                        queueAnimation(anim_setPointer, 'temp', currentId);
+                    }
+                    // temp->next = newnode;
+                    queueAnimation(anim_linkNodes, currentId, newId);
+                    queueAnimation(anim_setPointer, 'temp', null);
+                }
+
+                // count++;
+                queueAnimation(anim_updateCount, model.count + 1);
+                queueAnimation(anim_setPointer, 'newnode', null);
+            }
+
+            function op_delete_begin() {
+                if (model.headId === null) {
+                    showToast("List is empty, cannot delete.", "error");
+                    return;
+                }
+                const oldHeadId = model.headId;
+                const oldHeadNode = model.nodes.get(oldHeadId);
+                const newHeadId = oldHeadNode.nextId;
+
+                // temp = head;
+                queueAnimation(anim_setPointer, 'temp', oldHeadId);
+                // head = head->next;
+                queueAnimation(anim_setPointer, 'head', newHeadId);
+                // free(temp);
+                queueAnimation(anim_freeNode, oldHeadId);
+                // count--;
+                queueAnimation(anim_updateCount, model.count - 1);
+                queueAnimation(anim_setPointer, 'temp', null);
+            }
+
+            function op_traverse() {
+                 let currentId = model.headId;
+                 let sequence = [];
+                 while(currentId !== null) {
+                     const node = model.nodes.get(currentId);
+                     if (!node) break;
+                     queueAnimation(anim_highlightNode, currentId);
+                     sequence.push(node.data);
+                     currentId = node.nextId;
+                 }
+                 queueAnimation(() => {
+                     showToast(`Traversal: ${sequence.join(' -> ')} -> NULL`);
+                 });
+            }
+
+            // --- INTERPRETER ---
+            function interpretLine(line) {
+                line = line.trim().replace(/;/g, '');
+
+                // High-level functions
+                let match = line.match(/^insert_begin\((\d+)\)$/);
+                if (match) { op_insert_begin(parseInt(match[1])); return; }
+
+                match = line.match(/^insert_end\((\d+)\)$/);
+                if (match) { op_insert_end(parseInt(match[1])); return; }
+
+                match = line.match(/^delete_begin\(\)$/);
+                if (match) { op_delete_begin(); return; }
+
+                match = line.match(/^traverse\(\)$/);
+                if (match) { op_traverse(); return; }
+
+                // Low-level assignments
+                match = line.match(/^(\w+)\s*=\s*malloc\(\)$/);
+                if(match && match[1] === 'newnode') {
+                    const newId = model.nextId++;
+                    queueAnimation(anim_createNode, newId, null);
+                    queueAnimation(anim_setPointer, 'newnode', newId);
+                    return;
+                }
+
+                match = line.match(/^(\w+)->data\s*=\s*(\d+)$/);
+                if(match) {
+                    const ptrName = match[1];
+                    const value = parseInt(match[2]);
+                    const nodeId = model.pointers[ptrName];
+                    if(nodeId) {
+                        queueAnimation(anim_updateNodeData, nodeId, value);
+                    } else { showToast(`Pointer ${ptrName} is NULL.`, "error"); animationQueue = []; }
+                    return;
+                }
+
+                match = line.match(/^(\w+)->next\s*=\s*(\w+)$/);
+                if (match) {
+                    const fromPtr = match[1]; // newnode
+                    const toPtr = match[2]; // head
+                    const fromId = model.pointers[fromPtr];
+                    const toId = model.pointers[toPtr];
+                    if (fromId) {
+                        queueAnimation(anim_linkNodes, fromId, toId);
+                    } else { showToast(`Pointer ${fromPtr} is NULL.`, "error"); animationQueue = []; }
+                    return;
+                }
+
+                match = line.match(/^(\w+)\s*=\s*(\w+)->next$/); // e.g., head = temp->next
+                if (match) {
+                    const destPtr = match[1];
+                    const srcPtr = match[2];
+                    if (model.pointers.hasOwnProperty(destPtr) && model.pointers.hasOwnProperty(srcPtr)) {
+                        const srcNodeId = model.pointers[srcPtr];
+                        if (srcNodeId) {
+                            const targetNodeId = model.nodes.get(srcNodeId)?.nextId ?? null;
+                            queueAnimation(anim_setPointer, destPtr, targetNodeId);
+                        } else { showToast(`Pointer ${srcPtr} is NULL.`, "error"); animationQueue = []; }
+                    }
+                    return;
+                }
+
+                match = line.match(/^(\w+)\s*=\s*(\w+)$/); // e.g., head = newnode
+                if(match) {
+                    const destPtr = match[1];
+                    const srcPtr = match[2];
+                    if(model.pointers.hasOwnProperty(destPtr) && model.pointers.hasOwnProperty(srcPtr)) {
+                        queueAnimation(anim_setPointer, destPtr, model.pointers[srcPtr]);
+                    } else { showToast(`Invalid pointer in assignment: ${line}`, "error"); }
+                    return;
+                }
+
+                match = line.match(/^count\+\+$/);
+                if(match) {
+                    queueAnimation(anim_updateCount, model.count + 1);
+                    return;
+                }
+
+                match = line.match(/^count--$/);
+                if(match) {
+                    queueAnimation(anim_updateCount, model.count - 1);
+                    return;
+                }
+
+                match = line.match(/^free\((\w+)\)$/);
+                if(match) {
+                    const ptrName = match[1];
+                    const nodeId = model.pointers[ptrName];
+                    if (nodeId) {
+                        queueAnimation(anim_freeNode, nodeId);
+                        // In a real scenario, freeing a pointer doesn't nullify other pointers
+                        // pointing to the same location, but for visualization, we'll clear the one used.
+                        queueAnimation(anim_setPointer, ptrName, null);
+                    } else { showToast(`Cannot free a NULL pointer: ${ptrName}`, "error"); }
+                    return;
+                }
+
+                showToast(`Unknown command: ${line}`, "error");
+            }
+
+            // --- CHALLENGE MODE ---
+            let currentChallenge = null;
+            let totalScore = 0;
+
+            const challenges = [
+                {
+                    id: 'insert_begin_empty',
+                    description: 'Insert a node with value 10 at the beginning of an empty list.',
+                    setup: () => {},
+                    isCorrect: (m) => {
+                        if (m.count !== 1) return false;
+                        const headNode = m.nodes.get(m.headId);
+                        return headNode && headNode.data === 10 && headNode.nextId === null;
+                    }
+                },
+                {
+                    id: 'insert_end_2',
+                    description: 'Start with a list with one node (5). Insert a new node with value 20 at the end.',
+                    setup: () => { op_insert_begin(5); },
+                    isCorrect: (m) => {
+                        if (m.count !== 2) return false;
+                        const node1 = m.nodes.get(m.headId);
+                        if (!node1 || node1.data !== 5) return false;
+                        const node2 = m.nodes.get(node1.nextId);
+                        return node2 && node2.data === 20 && node2.nextId === null;
+                    }
+                },
+                {
+                    id: 'delete_begin_3',
+                    description: 'Given a list 1->2->3, delete the first node.',
+                    setup: () => { op_insert_begin(3); op_insert_begin(2); op_insert_begin(1); },
+                    isCorrect: (m) => {
+                        if (m.count !== 2) return false;
+                        const node1 = m.nodes.get(m.headId);
+                        if (!node1 || node1.data !== 2) return false;
+                        const node2 = m.nodes.get(node1.nextId);
+                        return node2 && node2.data === 3 && node2.nextId === null;
+                    }
+                },
+                {
+                    id: 'delete_end_3',
+                    description: 'Given a list 10->20->30, delete the last node.',
+                    setup: () => { op_insert_begin(30); op_insert_begin(20); op_insert_begin(10); },
+                    isCorrect: (m) => {
+                        if (m.count !== 2) return false;
+                        const node1 = m.nodes.get(m.headId);
+                        if (!node1 || node1.data !== 10) return false;
+                        const node2 = m.nodes.get(node1.nextId);
+                        return node2 && node2.data === 20 && node2.nextId === null;
+                    }
+                }
+            ];
+
+            function startNewChallenge() {
+                reset();
+                currentChallenge = challenges[Math.floor(Math.random() * challenges.length)];
+
+                dom.challengeDescription.textContent = currentChallenge.description;
+                dom.codeInput.value = '';
+
+                // Run setup without animation for instant setup
+                const originalQueueFunc = window.queueAnimation;
+                const tempQueue = [];
+                window.queueAnimation = (func, ...args) => tempQueue.push({func, args});
+
+                currentChallenge.setup();
+
+                tempQueue.forEach(async (step) => {
+                    await step.func.apply(null, step.args);
+                });
+
+                window.queueAnimation = originalQueueFunc;
+                render(); // Render the initial state
+
+                dom.newChallengeBtn.style.display = 'none';
+                dom.checkChallengeBtn.style.display = 'inline-block';
+            }
+
+            function checkChallengeAnswer() {
+                if (!currentChallenge) return;
+
+                if (currentChallenge.isCorrect(model)) {
+                    totalScore += 100;
+                    dom.score.textContent = totalScore;
+                    showToast('Correct! Well done!', 'info');
+                    dom.challengeDescription.textContent = 'Challenge complete! Click "New Challenge" for the next one.';
+                } else {
+                    showToast('Not quite right. Resetting challenge, try again!', 'error');
+                    // Reset to the start of the current challenge
+                    startNewChallenge();
+                }
+                currentChallenge = null;
+                dom.newChallengeBtn.style.display = 'inline-block';
+                dom.checkChallengeBtn.style.display = 'none';
+            }
+
+
+            // --- UI & Event Listeners ---
+            function setupEventListeners() {
+                dom.resetBtn.addEventListener('click', reset);
+
+                dom.runBtn.addEventListener('click', () => {
+                    const lines = dom.codeInput.value.split('\n').filter(line => line.trim() !== '');
+                    lines.forEach(interpretLine);
+                    dom.codeInput.value = ''; // Clear input after parsing
+
+                    // Add a final step to check the challenge answer
+                    if (currentChallenge) {
+                        animationQueue.push({ func: checkChallengeAnswer, args: [] });
+                    }
+
+                    runFullAnimationQueue();
+                });
+
+                dom.stepBtn.addEventListener('click', runSingleAnimationStep);
+
+                dom.commandPalette.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON') {
+                        const command = e.target.dataset.command;
+                        let fullCommand = `${command}()`;
+                        if (command.includes('VAL')) {
+                            const val = prompt("Enter value:");
+                            if (val === null || isNaN(parseInt(val))) return;
+                            fullCommand = fullCommand.replace('VAL', val);
+                        }
+                         if (command.includes('POS')) {
+                            const pos = prompt("Enter position (1-based):");
+                            if (pos === null || isNaN(parseInt(pos))) return;
+                            fullCommand = fullCommand.replace('POS', pos);
+                        }
+                        dom.codeInput.value += fullCommand + '\n';
+                    }
+                });
+
+                dom.presentationBtn.addEventListener('click', runPresentation);
+            }
+
+            function runPresentation() {
+                reset();
+                const script = [
+                    'insert_begin(10)',
+                    'insert_end(20)',
+                    // 'insert_pos(15, 1)', // Not implemented yet
+                    'delete_begin()',
+                    'insert_end(30)',
+                    'traverse()'
+                ];
+                script.forEach(interpretLine);
+                runAnimationQueue();
+            }
+
+            let toastTimeout;
+            function showToast(message, type = 'info') {
+                const toast = dom.toast;
+                toast.textContent = message;
+                toast.className = 'show';
+                if (type === 'error') {
+                    toast.classList.add('error');
+                }
+
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.className = '';
+                }, 3000);
+            }
+
+            // --- MAIN INITIALIZATION ---
+            function reset() {
+                animationQueue = [];
+                isAnimating = false;
+                dom.heap.innerHTML = '';
+                dom.arrowSvg.innerHTML = dom.arrowSvg.querySelector('defs').outerHTML;
+                initModel();
+
+                // Reset challenge mode
+                currentChallenge = null;
+                dom.challengeDescription.textContent = 'Click "New Challenge" to start.';
+                dom.newChallengeBtn.style.display = 'inline-block';
+                dom.checkChallengeBtn.style.display = 'none';
+                dom.codeInput.value = '';
+
+                render();
+            }
+
+            // Initial setup
+            window.addEventListener('resize', render);
+            reset();
+            setupEventListeners();
+
+            function op_delete_end() {
+                if (model.headId === null) {
+                    showToast("List is empty.", "error");
+                    return;
+                }
+
+                const headNode = model.nodes.get(model.headId);
+                if (headNode && headNode.nextId === null) {
+                    op_delete_begin(); // Same as deleting the head
+                    return;
+                }
+
+                // temp = head;
+                queueAnimation(anim_setPointer, 'temp', model.headId);
+                // previous = NULL;
+                queueAnimation(anim_setPointer, 'previous', null);
+
+                let prevId = null;
+                let tempId = model.headId;
+                // while (temp->next != NULL)
+                while (tempId && model.nodes.get(tempId)?.nextId !== null) {
+                    // previous = temp;
+                    prevId = tempId;
+                    // temp = temp->next;
+                    tempId = model.nodes.get(tempId).nextId;
+                    queueAnimation(anim_setPointer, 'previous', prevId);
+                    queueAnimation(anim_setPointer, 'temp', tempId);
+                }
+
+                // previous->next = NULL;
+                if (prevId) {
+                    queueAnimation(anim_linkNodes, prevId, null);
+                }
+                // free(temp);
+                queueAnimation(anim_freeNode, tempId);
+                // count--;
+                queueAnimation(anim_updateCount, model.count - 1);
+
+                queueAnimation(anim_setPointer, 'previous', null);
+                queueAnimation(anim_setPointer, 'temp', null);
+            }
+
+            function op_insert_pos(value, pos) {
+                if (pos < 1 || pos > model.count + 1) {
+                    showToast(`Position ${pos} is out of bounds.`, "error");
+                    return;
+                }
+                if (pos === 1) { op_insert_begin(value); return; }
+                if (pos === model.count + 1) { op_insert_end(value); return; }
+
+                const newId = model.nextId++;
+                // newnode = malloc(...)
+                queueAnimation(anim_createNode, newId, null);
+                queueAnimation(anim_setPointer, 'newnode', newId);
+                // newnode->data = value;
+                queueAnimation(anim_updateNodeData, newId, value);
+
+                // temp = head;
+                queueAnimation(anim_setPointer, 'temp', model.headId);
+                let tempId = model.headId;
+                // for (i=1; i < pos-1; i++) temp = temp->next;
+                for (let i = 1; i < pos - 1; i++) {
+                    tempId = model.nodes.get(tempId).nextId;
+                    queueAnimation(anim_setPointer, 'temp', tempId);
+                }
+
+                const nextNodeId = model.nodes.get(tempId)?.nextId;
+                // newnode->next = temp->next;
+                queueAnimation(anim_linkNodes, newId, nextNodeId);
+                // temp->next = newnode;
+                queueAnimation(anim_linkNodes, tempId, newId);
+
+                // count++;
+                queueAnimation(anim_updateCount, model.count + 1);
+                queueAnimation(anim_setPointer, 'temp', null);
+                queueAnimation(anim_setPointer, 'newnode', null);
+            }
+
+            function op_delete_pos(pos) {
+                if (pos < 1 || pos > model.count) {
+                    showToast(`Position ${pos} is out of bounds.`, "error");
+                    return;
+                }
+                if (pos === 1) { op_delete_begin(); return; }
+                if (pos === model.count) { op_delete_end(); return; }
+
+                // temp = head;
+                // previous = head;
+                queueAnimation(anim_setPointer, 'temp', model.headId);
+                queueAnimation(anim_setPointer, 'previous', model.headId);
+
+                let prevId = null;
+                let tempId = model.headId;
+                // for (i = 1; i < pos; i++)
+                for (let i = 1; i < pos; i++) {
+                    // previous = temp;
+                    prevId = tempId;
+                    // temp = temp->next;
+                    tempId = model.nodes.get(tempId).nextId;
+                    queueAnimation(anim_setPointer, 'previous', prevId);
+                    queueAnimation(anim_setPointer, 'temp', tempId);
+                }
+
+                const nodeToFreeId = tempId;
+                const nextNodeId = model.nodes.get(nodeToFreeId)?.nextId;
+
+                // previous->next = temp->next;
+                if(prevId) {
+                    queueAnimation(anim_linkNodes, prevId, nextNodeId);
+                }
+
+                // free(temp);
+                queueAnimation(anim_freeNode, nodeToFreeId);
+                // count--;
+                queueAnimation(anim_updateCount, model.count - 1);
+                queueAnimation(anim_setPointer, 'previous', null);
+                queueAnimation(anim_setPointer, 'temp', null);
+            }
+
+            // --- INTERPRETER ---
+            function interpretLine(line) {
+                line = line.trim().replace(/;/g, '');
+
+                // High-level functions
+                let match = line.match(/^insert_begin\((\d+)\)$/);
+                if (match) { op_insert_begin(parseInt(match[1])); return; }
+
+                match = line.match(/^insert_end\((\d+)\)$/);
+                if (match) { op_insert_end(parseInt(match[1])); return; }
+
+                match = line.match(/^insert_pos\((\d+),\s*(\d+)\)$/);
+                if (match) { op_insert_pos(parseInt(match[1]), parseInt(match[2])); return; }
+
+                match = line.match(/^delete_begin\(\)$/);
+                if (match) { op_delete_begin(); return; }
+
+                match = line.match(/^delete_end\(\)$/);
+                if (match) { op_delete_end(); return; }
+
+                match = line.match(/^delete_pos\((\d+)\)$/);
+                if (match) { op_delete_pos(parseInt(match[1])); return; }
+
+                match = line.match(/^traverse\(\)$/);
+                if (match) { op_traverse(); return; }
+
+                // Low-level assignments
+                match = line.match(/^(\w+)\s*=\s*malloc\(\)$/);
+                if(match && match[1] === 'newnode') {
+                    const newId = model.nextId++;
+                    queueAnimation(anim_createNode, newId, null);
+                    queueAnimation(anim_setPointer, 'newnode', newId);
+                    return;
+                }
+
+                match = line.match(/^(\w+)->data\s*=\s*(\d+)$/);
+                if(match) {
+                    const ptrName = match[1];
+                    const value = parseInt(match[2]);
+                    const nodeId = model.pointers[ptrName];
+                    if(nodeId) {
+                        queueAnimation(anim_updateNodeData, nodeId, value);
+                    } else { showToast(`Pointer ${ptrName} is NULL.`, "error"); animationQueue = []; }
+                    return;
+                }
+
+                match = line.match(/^(\w+)->next\s*=\s*(\w+)$/);
+                if (match) {
+                    const fromPtr = match[1]; // newnode
+                    const toPtr = match[2]; // head
+                    const fromId = model.pointers[fromPtr];
+                    const toId = model.pointers[toPtr];
+                    if (fromId) {
+                        queueAnimation(anim_linkNodes, fromId, toId);
+                    } else { showToast(`Pointer ${fromPtr} is NULL.`, "error"); animationQueue = []; }
+                    return;
+                }
+
+                match = line.match(/^(\w+)\s*=\s*(\w+)$/);
+                if(match) {
+                    const destPtr = match[1]; // head
+                    const srcPtr = match[2]; // newnode
+                    if(model.pointers.hasOwnProperty(destPtr) && model.pointers.hasOwnProperty(srcPtr)) {
+                        queueAnimation(anim_setPointer, destPtr, model.pointers[srcPtr]);
+                    }
+                    return;
+                }
+
+                match = line.match(/^count\+\+$/);
+                if(match) {
+                    queueAnimation(anim_updateCount, model.count + 1);
+                    return;
+                }
+
+                showToast(`Unknown command: ${line}`, "error");
+            }
+
+            // --- UI & Event Listeners ---
+            function setupEventListeners() {
+                dom.resetBtn.addEventListener('click', reset);
+                dom.runBtn.addEventListener('click', () => {
+                    const lines = dom.codeInput.value.split('\n').filter(line => line.trim() !== '');
+                    lines.forEach(interpretLine);
+                    runAnimationQueue();
+                });
+
+                dom.stepBtn.addEventListener('click', () => {
+                    // This is a simplified version. A real step-by-step would need more state.
+                    const lines = dom.codeInput.value.split('\n').filter(line => line.trim() !== '');
+                    if (lines.length > 0) {
+                        interpretLine(lines[0]);
+                        dom.codeInput.value = lines.slice(1).join('\n');
+                        runAnimationQueue();
+                    }
+                });
+
+                dom.commandPalette.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON') {
+                        const command = e.target.dataset.command;
+                        let fullCommand = `${command}()`;
+                        if (command.includes('VAL')) {
+                            const val = prompt("Enter value:");
+                            if (val === null || isNaN(parseInt(val))) return;
+                            fullCommand = fullCommand.replace('VAL', val);
+                        }
+                         if (command.includes('POS')) {
+                            const pos = prompt("Enter position (1-based):");
+                            if (pos === null || isNaN(parseInt(pos))) return;
+                            fullCommand = fullCommand.replace('POS', pos);
+                        }
+                        dom.codeInput.value += fullCommand + '\n';
+                    }
+                });
+
+                dom.presentationBtn.addEventListener('click', runPresentation);
+                dom.newChallengeBtn.addEventListener('click', startNewChallenge);
+                dom.checkChallengeBtn.addEventListener('click', checkChallengeAnswer);
+            }
+
+            function runPresentation() {
+                reset();
+                const script = [
+                    'insert_begin(10)',
+                    'insert_end(20)',
+                    'insert_pos(15, 2)',
+                    'delete_pos(3)',
+                    'delete_begin()',
+                    'insert_end(30)',
+                    'traverse()'
+                ];
+                script.forEach(interpretLine);
+                runAnimationQueue();
+            }
+
+            let toastTimeout;
+            function showToast(message, type = 'info') {
+                const toast = dom.toast;
+                toast.textContent = message;
+                toast.className = 'show';
+                if (type === 'error') {
+                    toast.classList.add('error');
+                }
+
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.className = '';
+                }, 3000);
+            }
+
+            // --- MAIN INITIALIZATION ---
+            function reset() {
+                animationQueue = [];
+                isAnimating = false;
+                dom.heap.innerHTML = '';
+                dom.arrowSvg.innerHTML = dom.arrowSvg.querySelector('defs').outerHTML;
+                initModel();
+                render();
+            }
+
+            // Initial setup
+            window.addEventListener('resize', render);
+            reset();
+            setupEventListeners();
+
+            // Challenge mode placeholders
+            dom.newChallengeBtn.addEventListener('click', () => {
+                showToast('Challenge mode not implemented yet.', 'error');
+            });
+
+
+        })();
+    </script>
+</body>
+</html>
